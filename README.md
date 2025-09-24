@@ -1,7 +1,7 @@
 Flashcards Inteligentes 🧠
+
 Um aplicativo de flashcards feito com Flutter para otimizar seus estudos através de um sistema de revisão inteligente. O app prioriza os cartões que o usuário tem mais dificuldade, garantindo um aprendizado mais eficiente e focado nos pontos fracos.
 
-(Sugestão: Adicione aqui um screenshot ou GIF do aplicativo em funcionamento!)
 
 Sobre o Projeto
 Este aplicativo foi desenvolvido para ser uma ferramenta de estudo simples e poderosa. Diferente de um baralho de cartões físico, o "Flashcards Inteligentes" aprende com o seu desempenho. Ao marcar se você acertou ou errou uma pergunta, o app ajusta a dificuldade do cartão, fazendo com que os mais difíceis apareçam com mais frequência.
