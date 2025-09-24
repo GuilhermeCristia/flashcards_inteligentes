@@ -38,18 +38,18 @@ class Flashcard extends HiveObject {
   @HiveField(7)
   final FlashcardType type;
 
-  // Lista de opções para perguntas de múltipla escolha.
   @HiveField(8)
-  final List<String> options;
+  List<String> options;
 
   Flashcard({
     required this.question,
     required this.answer,
     required this.categoryId,
     this.imagePath,
-    this.type = FlashcardType.classic, // Valor padrão
-    this.options = const [], // Valor padrão
-  })  : difficultyLevel = 3,
+    this.type = FlashcardType.classic,
+    List<String>? options,
+  })  : this.options = options ?? [],
+        difficultyLevel = 3,
         lastReviewed = DateTime.now() {
     id = const Uuid().v4();
   }

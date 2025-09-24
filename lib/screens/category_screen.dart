@@ -1,17 +1,23 @@
+import 'package:flashcards_inteligentes/screens/study_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/category.dart';
 import '../providers/deck_provider.dart';
 
 class CategoryScreen extends StatelessWidget {
   const CategoryScreen({super.key});
 
-  void _showAddCategoryDialog(BuildContext context) {
-    final categoryController = TextEditingController();
+  void _showAddOrEditCategoryDialog(BuildContext context,
+      {Category? category}) {
+    final isEditing = category != null;
+    final categoryController =
+        TextEditingController(text: isEditing ? category.name : '');
+
     showDialog(
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: const Text('Nova Categoria'),
+          title: Text(isEditing ? 'Editar Categoria' : 'Nova Categoria'),
           content: TextField(
             controller: categoryController,
             decoration: const InputDecoration(labelText: 'Nome da Categoria'),
@@ -25,9 +31,16 @@ class CategoryScreen extends StatelessWidget {
             TextButton(
               child: const Text('Salvar'),
               onPressed: () {
-                if (categoryController.text.isNotEmpty) {
-                  Provider.of<DeckProvider>(context, listen: false)
-                      .addCategory(categoryController.text);
+                final newName = categoryController.text;
+                if (newName.isNotEmpty) {
+                  final provider =
+                      Provider.of<DeckProvider>(context, listen: false);
+                  if (isEditing) {
+                    category.name = newName;
+                    provider.updateCategory(category);
+                  } else {
+                    provider.addCategory(newName);
+                  }
                   Navigator.of(ctx).pop();
                 }
               },
@@ -96,6 +109,27 @@ class CategoryScreen extends StatelessWidget {
                 ),
                 child: ListTile(
                   title: Text(category.name),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.play_circle_outline),
+                        tooltip: 'Estudar esta categoria',
+                        onPressed: () {
+                          Navigator.of(context).push(MaterialPageRoute(
+                            builder: (ctx) =>
+                                StudyScreen(categoryId: category.id),
+                          ));
+                        },
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        tooltip: 'Editar categoria',
+                        onPressed: () => _showAddOrEditCategoryDialog(context,
+                            category: category),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -103,7 +137,7 @@ class CategoryScreen extends StatelessWidget {
         },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddCategoryDialog(context),
+        onPressed: () => _showAddOrEditCategoryDialog(context),
         child: const Icon(Icons.add),
       ),
     );

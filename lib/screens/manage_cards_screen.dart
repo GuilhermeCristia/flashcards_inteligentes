@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/flashcard.dart';
 import '../providers/deck_provider.dart';
+import 'create_flashcard_screen.dart';
 
 class ManageCardsScreen extends StatelessWidget {
   const ManageCardsScreen({super.key});
@@ -38,6 +40,16 @@ class ManageCardsScreen extends StatelessWidget {
                   child: ListTile(
                     title: Text(card.question),
                     subtitle: Text(card.answer),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.edit_outlined),
+                      tooltip: 'Editar flashcard',
+                      onPressed: () {
+                        Navigator.of(context).push(MaterialPageRoute(
+                          builder: (ctx) =>
+                              CreateFlashcardScreen(flashcardToEdit: card),
+                        ));
+                      },
+                    ),
                   ),
                 );
               },

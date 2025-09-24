@@ -22,7 +22,7 @@ class FlashcardAdapter extends TypeAdapter<Flashcard> {
       categoryId: fields[3] as String,
       imagePath: fields[6] as String?,
       type: fields[7] as FlashcardType,
-      options: (fields[8] as List).cast<String>(),
+      options: (fields[8] as List?)?.cast<String>(),
     )
       ..id = fields[0] as String
       ..difficultyLevel = fields[4] as int

@@ -1,15 +1,17 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/flashcard.dart';
 import '../providers/deck_provider.dart';
 import '../services/revision_service.dart';
 
-// Enum para controlar o estado do feedback
 enum FeedbackState { none, correct, incorrect }
 
 class StudyScreen extends StatefulWidget {
-  const StudyScreen({super.key});
+  final String? categoryId;
+
+  const StudyScreen({super.key, this.categoryId});
 
   @override
   State<StudyScreen> createState() => _StudyScreenState();
@@ -24,9 +26,16 @@ class _StudyScreenState extends State<StudyScreen> {
   @override
   void initState() {
     super.initState();
-    final allFlashcards =
-        Provider.of<DeckProvider>(context, listen: false).flashcards;
-    _studyQueue = RevisionService.getStudyQueue(allFlashcards);
+    final provider = Provider.of<DeckProvider>(context, listen: false);
+    List<Flashcard> flashcardsToStudy;
+
+    if (widget.categoryId != null) {
+      flashcardsToStudy = provider.getFlashcardsForCategory(widget.categoryId!);
+    } else {
+      flashcardsToStudy = provider.flashcards;
+    }
+
+    _studyQueue = RevisionService.getStudyQueue(flashcardsToStudy);
   }
 
   void _showNextCard() {
@@ -34,31 +43,35 @@ class _StudyScreenState extends State<StudyScreen> {
       if (_currentIndex < _studyQueue.length - 1) {
         _currentIndex++;
         _isAnswerVisible = false;
-        _feedbackState = FeedbackState.none; // Reseta o feedback
+        _feedbackState = FeedbackState.none;
       } else {
-        _currentIndex = -1; // Fim da sessão
+        _currentIndex = -1;
       }
     });
   }
 
   void _processAnswer(bool wasCorrect) {
-    // Atualiza a dificuldade do card no provider
     Provider.of<DeckProvider>(context, listen: false)
         .updateFlashcardReview(_studyQueue[_currentIndex].id, wasCorrect);
 
-    // Mostra o feedback visual
     setState(() {
       _feedbackState =
           wasCorrect ? FeedbackState.correct : FeedbackState.incorrect;
     });
 
-    // Aguarda um momento e avança para o próximo card
     Timer(const Duration(milliseconds: 1500), _showNextCard);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_studyQueue.isEmpty || _currentIndex == -1) {
+    if (_studyQueue.isEmpty) {
+      return Scaffold(
+          appBar: AppBar(title: const Text('Modo de Estudo')),
+          body: const Center(
+              child: Text('Não há flashcards para estudar nesta categoria.')));
+    }
+
+    if (_currentIndex == -1) {
       return _buildEndScreen();
     }
 
@@ -67,7 +80,6 @@ class _StudyScreenState extends State<StudyScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Modo de Estudo')),
       body: Stack(
-        // Usamos Stack para mostrar o feedback por cima
         children: [
           Padding(
             padding: const EdgeInsets.all(16.0),
@@ -75,23 +87,34 @@ class _StudyScreenState extends State<StudyScreen> {
               children: [
                 Expanded(
                   child: Card(
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Text(
-                          _isAnswerVisible &&
-                                  currentCard.type == FlashcardType.classic
-                              ? currentCard.answer
-                              : currentCard.question,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 24),
-                        ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (currentCard.imagePath != null &&
+                              currentCard.imagePath!.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 16.0),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8.0),
+                                child: Image.file(File(currentCard.imagePath!)),
+                              ),
+                            ),
+                          Text(
+                            _isAnswerVisible &&
+                                    currentCard.type == FlashcardType.classic
+                                ? currentCard.answer
+                                : currentCard.question,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 24),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 20),
-                // Impede que os botões sejam clicados enquanto o feedback é exibido
                 if (_feedbackState == FeedbackState.none)
                   SizedBox(
                     height: 150,
@@ -102,14 +125,14 @@ class _StudyScreenState extends State<StudyScreen> {
               ],
             ),
           ),
-          // --- WIDGET DE FEEDBACK ---
           if (_feedbackState != FeedbackState.none) _buildFeedbackOverlay(),
         ],
       ),
     );
   }
 
-  // --- Widgets de Construção de UI ---
+  // O resto da tela (_buildClassicAnswerArea, _buildMultipleChoiceAnswerArea, _buildFeedbackOverlay, _buildEndScreen)
+  // continua o mesmo da versão anterior.
 
   Widget _buildClassicAnswerArea() {
     if (!_isAnswerVisible) {

@@ -24,7 +24,6 @@ class DeckProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // --- Operações de Categoria ---
   Future<void> addCategory(String name) async {
     final newCategory = Category(name: name);
     await _categoryBox.put(newCategory.id, newCategory);
@@ -32,8 +31,16 @@ class DeckProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateCategory(Category categoryToUpdate) async {
+    await _categoryBox.put(categoryToUpdate.id, categoryToUpdate);
+    final index = _categories.indexWhere((c) => c.id == categoryToUpdate.id);
+    if (index != -1) {
+      _categories[index] = categoryToUpdate;
+      notifyListeners();
+    }
+  }
+
   Future<void> deleteCategory(String categoryId) async {
-    // Passo 1: Encontrar e apagar todos os flashcards associados a esta categoria
     final flashcardsToDelete =
         _flashcards.where((fc) => fc.categoryId == categoryId).toList();
 
@@ -42,19 +49,25 @@ class DeckProvider with ChangeNotifier {
     }
     _flashcards.removeWhere((fc) => fc.categoryId == categoryId);
 
-    // Passo 2: Apagar a categoria
     await _categoryBox.delete(categoryId);
     _categories.removeWhere((cat) => cat.id == categoryId);
 
-    // Passo 3: Notificar a UI
     notifyListeners();
   }
 
-  // --- Operações de Flashcard ---
   Future<void> addFlashcard(Flashcard flashcard) async {
     await _flashcardBox.put(flashcard.id, flashcard);
     _flashcards.add(flashcard);
     notifyListeners();
+  }
+
+  Future<void> updateFlashcard(Flashcard cardToUpdate) async {
+    await _flashcardBox.put(cardToUpdate.id, cardToUpdate);
+    final index = _flashcards.indexWhere((fc) => fc.id == cardToUpdate.id);
+    if (index != -1) {
+      _flashcards[index] = cardToUpdate;
+      notifyListeners();
+    }
   }
 
   Future<void> deleteFlashcard(String id) async {
@@ -63,23 +76,19 @@ class DeckProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Lógica da revisão inteligente
   Future<void> updateFlashcardReview(String id, bool wasCorrect) async {
     final flashcard = _flashcardBox.get(id);
     if (flashcard == null) return;
 
     if (wasCorrect) {
-      // Se acertou, diminui a dificuldade (mínimo 1)
       flashcard.difficultyLevel = max(1, flashcard.difficultyLevel - 1);
     } else {
-      // Se errou, aumenta a dificuldade (máximo 5)
       flashcard.difficultyLevel = min(5, flashcard.difficultyLevel + 1);
     }
 
     flashcard.lastReviewed = DateTime.now();
-    await flashcard.save(); // Salva a atualização no Hive
+    await flashcard.save();
 
-    // Atualiza a lista local
     final index = _flashcards.indexWhere((fc) => fc.id == id);
     if (index != -1) {
       _flashcards[index] = flashcard;
