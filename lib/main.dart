@@ -3,7 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 
 import 'models/category.dart';
-import 'models/flashcard.dart'; // Importe o flashcard.dart
+import 'models/flashcard.dart';
 import 'providers/deck_provider.dart';
 import 'screens/home_screen.dart';
 

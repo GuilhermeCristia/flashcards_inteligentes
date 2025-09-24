@@ -44,7 +44,6 @@ class _StudyScreenState extends State<StudyScreen> {
       if (_currentIndex < _studyQueue.length - 1) {
         _currentIndex++;
         _feedbackState = FeedbackState.none;
-        // Garante que o próximo card comece virado para a frente
         if (_cardKey.currentState != null && !_cardKey.currentState!.isFront) {
           _cardKey.currentState!.toggleCard();
         }
@@ -70,7 +69,7 @@ class _StudyScreenState extends State<StudyScreen> {
       return Scaffold(
         appBar: AppBar(title: const Text('Modo de Estudo')),
         body: const Center(
-          child: Text('Não há flashcards para estudar nesta categoria.'),
+          child: Text('Não há flashcards para estudar.'),
         ),
       );
     }
@@ -91,14 +90,14 @@ class _StudyScreenState extends State<StudyScreen> {
                 Expanded(
                   child: FlipCard(
                     key: _cardKey,
-                    // Permite virar com o toque apenas para cartões clássicos
                     flipOnTouch: currentCard.type == FlashcardType.classic &&
                         _feedbackState == FeedbackState.none,
-                    front: _buildCardFace(
-                        currentCard.question, currentCard.imagePath,
-                        isFront: true),
-                    back: _buildCardFace(currentCard.answer, null,
-                        isFront: false),
+                    onFlipDone: (isFront) {
+                      setState(() {});
+                    },
+                    // --- CHAMADAS ATUALIZADAS AQUI ---
+                    front: _buildCardFace(currentCard, isFront: true),
+                    back: _buildCardFace(currentCard, isFront: false),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -118,8 +117,11 @@ class _StudyScreenState extends State<StudyScreen> {
     );
   }
 
-  Widget _buildCardFace(String text, String? imagePath,
-      {required bool isFront}) {
+  // --- MÉTODO ATUALIZADO AQUI ---
+  Widget _buildCardFace(Flashcard card, {required bool isFront}) {
+    final textToShow = isFront ? card.question : card.answer;
+    final imagePathToShow = isFront ? card.imagePath : null;
+
     return Card(
       elevation: 8,
       child: Padding(
@@ -127,14 +129,14 @@ class _StudyScreenState extends State<StudyScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (isFront && imagePath != null && imagePath.isNotEmpty)
+            if (imagePathToShow != null && imagePathToShow.isNotEmpty)
               Expanded(
                 flex: 3,
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 16.0),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8.0),
-                    child: Image.file(File(imagePath)),
+                    child: Image.file(File(imagePathToShow)),
                   ),
                 ),
               ),
@@ -143,14 +145,15 @@ class _StudyScreenState extends State<StudyScreen> {
               child: Center(
                 child: SingleChildScrollView(
                   child: Text(
-                    text,
+                    textToShow,
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 24),
                   ),
                 ),
               ),
             ),
-            if (isFront)
+            // A variável 'card' agora é acessível aqui
+            if (isFront && card.type == FlashcardType.classic)
               Padding(
                 padding: const EdgeInsets.only(top: 8.0),
                 child: Text("Toque para virar",
@@ -164,7 +167,6 @@ class _StudyScreenState extends State<StudyScreen> {
 
   Widget _buildClassicAnswerArea() {
     if (_cardKey.currentState == null || _cardKey.currentState!.isFront) {
-      // Esconde os botões se o cartão estiver mostrando a pergunta
       return const SizedBox.shrink();
     }
 
