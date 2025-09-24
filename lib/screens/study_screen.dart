@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/flashcard.dart';
@@ -20,8 +21,8 @@ class StudyScreen extends StatefulWidget {
 class _StudyScreenState extends State<StudyScreen> {
   late List<Flashcard> _studyQueue;
   int _currentIndex = 0;
-  bool _isAnswerVisible = false;
   FeedbackState _feedbackState = FeedbackState.none;
+  final GlobalKey<FlipCardState> _cardKey = GlobalKey<FlipCardState>();
 
   @override
   void initState() {
@@ -42,8 +43,11 @@ class _StudyScreenState extends State<StudyScreen> {
     setState(() {
       if (_currentIndex < _studyQueue.length - 1) {
         _currentIndex++;
-        _isAnswerVisible = false;
         _feedbackState = FeedbackState.none;
+        // Garante que o próximo card comece virado para a frente
+        if (_cardKey.currentState != null && !_cardKey.currentState!.isFront) {
+          _cardKey.currentState!.toggleCard();
+        }
       } else {
         _currentIndex = -1;
       }
@@ -53,12 +57,10 @@ class _StudyScreenState extends State<StudyScreen> {
   void _processAnswer(bool wasCorrect) {
     Provider.of<DeckProvider>(context, listen: false)
         .updateFlashcardReview(_studyQueue[_currentIndex].id, wasCorrect);
-
     setState(() {
       _feedbackState =
           wasCorrect ? FeedbackState.correct : FeedbackState.incorrect;
     });
-
     Timer(const Duration(milliseconds: 1500), _showNextCard);
   }
 
@@ -66,11 +68,12 @@ class _StudyScreenState extends State<StudyScreen> {
   Widget build(BuildContext context) {
     if (_studyQueue.isEmpty) {
       return Scaffold(
-          appBar: AppBar(title: const Text('Modo de Estudo')),
-          body: const Center(
-              child: Text('Não há flashcards para estudar nesta categoria.')));
+        appBar: AppBar(title: const Text('Modo de Estudo')),
+        body: const Center(
+          child: Text('Não há flashcards para estudar nesta categoria.'),
+        ),
+      );
     }
-
     if (_currentIndex == -1) {
       return _buildEndScreen();
     }
@@ -86,32 +89,16 @@ class _StudyScreenState extends State<StudyScreen> {
             child: Column(
               children: [
                 Expanded(
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (currentCard.imagePath != null &&
-                              currentCard.imagePath!.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 16.0),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8.0),
-                                child: Image.file(File(currentCard.imagePath!)),
-                              ),
-                            ),
-                          Text(
-                            _isAnswerVisible &&
-                                    currentCard.type == FlashcardType.classic
-                                ? currentCard.answer
-                                : currentCard.question,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 24),
-                          ),
-                        ],
-                      ),
-                    ),
+                  child: FlipCard(
+                    key: _cardKey,
+                    // Permite virar com o toque apenas para cartões clássicos
+                    flipOnTouch: currentCard.type == FlashcardType.classic &&
+                        _feedbackState == FeedbackState.none,
+                    front: _buildCardFace(
+                        currentCard.question, currentCard.imagePath,
+                        isFront: true),
+                    back: _buildCardFace(currentCard.answer, null,
+                        isFront: false),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -131,18 +118,56 @@ class _StudyScreenState extends State<StudyScreen> {
     );
   }
 
-  // O resto da tela (_buildClassicAnswerArea, _buildMultipleChoiceAnswerArea, _buildFeedbackOverlay, _buildEndScreen)
-  // continua o mesmo da versão anterior.
+  Widget _buildCardFace(String text, String? imagePath,
+      {required bool isFront}) {
+    return Card(
+      elevation: 8,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (isFront && imagePath != null && imagePath.isNotEmpty)
+              Expanded(
+                flex: 3,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 16.0),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8.0),
+                    child: Image.file(File(imagePath)),
+                  ),
+                ),
+              ),
+            Expanded(
+              flex: 2,
+              child: Center(
+                child: SingleChildScrollView(
+                  child: Text(
+                    text,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 24),
+                  ),
+                ),
+              ),
+            ),
+            if (isFront)
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: Text("Toque para virar",
+                    style: TextStyle(color: Colors.grey.shade600)),
+              )
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildClassicAnswerArea() {
-    if (!_isAnswerVisible) {
-      return Center(
-        child: ElevatedButton(
-          onPressed: () => setState(() => _isAnswerVisible = true),
-          child: const Text('Mostrar Resposta'),
-        ),
-      );
+    if (_cardKey.currentState == null || _cardKey.currentState!.isFront) {
+      // Esconde os botões se o cartão estiver mostrando a pergunta
+      return const SizedBox.shrink();
     }
+
     return Column(
       children: [
         const Text('Você acertou?', style: TextStyle(fontSize: 18)),

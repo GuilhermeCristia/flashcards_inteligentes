@@ -21,7 +21,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               ElevatedButton.icon(
                 icon: const Icon(Icons.style),
-                label: const Text('Estudar'),
+                label: const Text('Estudar Todos os Cards'),
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (ctx) => const StudyScreen()),
@@ -44,7 +44,6 @@ class HomeScreen extends StatelessWidget {
                     ElevatedButton.styleFrom(padding: const EdgeInsets.all(16)),
               ),
               const SizedBox(height: 16),
-              // --- BOTÃO ADICIONADO ---
               ElevatedButton.icon(
                 icon: const Icon(Icons.folder_open),
                 label: const Text('Gerenciar Categorias'),

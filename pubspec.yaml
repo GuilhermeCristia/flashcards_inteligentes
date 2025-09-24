@@ -12,6 +12,10 @@ dependencies:
   flutter:
     sdk: flutter
 
+  flip_card: ^0.7.0
+  flutter_local_notifications: ^17.1.2
+  timezone: ^0.9.3
+
   # Gerenciamento de estado
   provider: ^6.1.1
 
