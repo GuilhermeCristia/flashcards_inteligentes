@@ -225,34 +225,30 @@ class _CreateFlashcardScreenState extends State<CreateFlashcardScreen> {
         const Text('Opções (marque a correta):',
             style: TextStyle(fontSize: 16)),
         const SizedBox(height: 8),
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: _optionControllers.length,
-          itemBuilder: (ctx, index) {
-            return Row(
-              children: [
-                Radio<int>(
-                  value: index,
-                  groupValue: _correctOptionIndex,
-                  onChanged: (value) {
-                    setState(() {
-                      _correctOptionIndex = value!;
-                    });
-                  },
+        ..._optionControllers.asMap().entries.map((entry) {
+          int index = entry.key;
+          TextEditingController controller = entry.value;
+          return Row(
+            children: [
+              Radio<int>(
+                value: index,
+                groupValue: _correctOptionIndex,
+                onChanged: (value) {
+                  setState(() {
+                    _correctOptionIndex = value!;
+                  });
+                },
+              ),
+              Expanded(
+                child: TextFormField(
+                  controller: controller,
+                  decoration: InputDecoration(labelText: 'Opção ${index + 1}'),
+                  validator: (v) => v!.isEmpty ? 'Obrigatório' : null,
                 ),
-                Expanded(
-                  child: TextFormField(
-                    controller: _optionControllers[index],
-                    decoration:
-                        InputDecoration(labelText: 'Opção ${index + 1}'),
-                    validator: (v) => v!.isEmpty ? 'Obrigatório' : null,
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+              ),
+            ],
+          );
+        }).toList(),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
