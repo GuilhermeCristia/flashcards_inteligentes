@@ -24,10 +24,9 @@ class DeckProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addCategory(String name) async {
-    final newCategory = Category(name: name);
-    await _categoryBox.put(newCategory.id, newCategory);
-    _categories.add(newCategory);
+  Future<void> addCategory(Category category) async {
+    await _categoryBox.put(category.id, category);
+    _categories.add(category);
     notifyListeners();
   }
 

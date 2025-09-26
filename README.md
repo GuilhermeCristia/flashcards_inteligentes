@@ -1,4 +1,4 @@
-Flashcards Inteligentes 🧠
+Flashcards Inteligentes 
 
 Um aplicativo de flashcards feito com Flutter para otimizar seus estudos através de um sistema de revisão inteligente. O app prioriza os cartões que o usuário tem mais dificuldade, garantindo um aprendizado mais eficiente e focado nos pontos fracos.
 
@@ -8,12 +8,10 @@ Este aplicativo foi desenvolvido para ser uma ferramenta de estudo simples e pod
 
 Todo o progresso é salvo localmente no dispositivo, permitindo que você estude a qualquer hora, em qualquer lugar, mesmo sem conexão com a internet.
 
-Funcionalidades Implementadas ✨
+Funcionalidades Implementadas 
 Gerenciamento Completo (CRUD): Crie, edite e apague flashcards e categorias de forma intuitiva.
 
 Dois Tipos de Pergunta: Suporte completo para cartões no estilo clássico (pergunta/resposta) e de múltipla escolha.
-
-Suporte a Imagens: Adicione imagens às suas perguntas para um aprendizado mais visual, ideal para matérias como biologia, artes e geografia.
 
 Revisão Inteligente: Um algoritmo simples prioriza os cartões que você mais erra, garantindo que você foque onde realmente precisa.
 
@@ -33,8 +31,6 @@ Gerenciamento de Estado: Provider
 Banco de Dados Local: Hive
 
 Demais pacotes notáveis:
-
-image_picker para seleção de imagens.
 
 fl_chart para a tela de estatísticas.
 
