@@ -18,17 +18,23 @@ class CategoryAdapter extends TypeAdapter<Category> {
     };
     return Category(
       name: fields[1] as String,
+      colorValue: fields[2] as int,
+      iconCodePoint: fields[3] as int,
     )..id = fields[0] as String;
   }
 
   @override
   void write(BinaryWriter writer, Category obj) {
     writer
-      ..writeByte(2)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.name);
+      ..write(obj.name)
+      ..writeByte(2)
+      ..write(obj.colorValue)
+      ..writeByte(3)
+      ..write(obj.iconCodePoint);
   }
 
   @override

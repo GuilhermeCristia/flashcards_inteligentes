@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/flashcard.dart';
 import '../providers/deck_provider.dart';
 import '../services/revision_service.dart';
+import '../widgets/empty_state_widget.dart';
 
 enum FeedbackState { none, correct, incorrect }
 
@@ -54,6 +56,8 @@ class _StudyScreenState extends State<StudyScreen> {
   }
 
   void _processAnswer(bool wasCorrect) {
+    HapticFeedback.mediumImpact();
+
     Provider.of<DeckProvider>(context, listen: false)
         .updateFlashcardReview(_studyQueue[_currentIndex].id, wasCorrect);
     setState(() {
@@ -68,8 +72,11 @@ class _StudyScreenState extends State<StudyScreen> {
     if (_studyQueue.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Modo de Estudo')),
-        body: const Center(
-          child: Text('Não há flashcards para estudar.'),
+        body: const EmptyStateWidget(
+          icon: Icons.school_outlined,
+          title: 'Nenhum Card Para Estudar',
+          message:
+              'Não há flashcards para começar. Crie novos cards para vê-los aqui!',
         ),
       );
     }
@@ -78,9 +85,19 @@ class _StudyScreenState extends State<StudyScreen> {
     }
 
     final currentCard = _studyQueue[_currentIndex];
+    final progressValue = (_currentIndex + 1) / _studyQueue.length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Modo de Estudo')),
+      appBar: AppBar(
+        title: Text('Card ${_currentIndex + 1} de ${_studyQueue.length}'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(4.0),
+          child: LinearProgressIndicator(
+            value: progressValue,
+            backgroundColor: Colors.teal.withOpacity(0.2),
+          ),
+        ),
+      ),
       body: SafeArea(
         child: Stack(
           children: [
@@ -163,8 +180,7 @@ class _StudyScreenState extends State<StudyScreen> {
 
   Widget _buildClassicAnswerArea() {
     if (_cardKey.currentState == null || _cardKey.currentState!.isFront) {
-      return const SizedBox(
-          height: 150); // Reserva um espaço para consistência de layout
+      return const SizedBox(height: 150);
     }
 
     return SizedBox(
@@ -195,8 +211,7 @@ class _StudyScreenState extends State<StudyScreen> {
 
   Widget _buildMultipleChoiceAnswerArea(Flashcard card) {
     return Column(
-      mainAxisSize:
-          MainAxisSize.min, // Ocupa apenas o espaço vertical necessário
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: List.generate(card.options.length, (index) {
         return Padding(
