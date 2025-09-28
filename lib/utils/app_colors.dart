@@ -1,17 +1,27 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Cores Principais
-  static const Color primary = Colors.deepPurple;
+  // --- TEMA CLARO ---
+  static const Color primaryLight =
+      Color(0xFF7E57C2); // Roxo principal vibrante
+  static const Color backgroundLight =
+      Color(0xFFF3E5F5); // Fundo lilás bem claro
+  static const Color cardLight = Colors.white; // Cards brancos
+  static const Color textLight = Color(0xFF333333); // Texto principal (escuro)
 
-  // Cores de Fundo
-  static const Color background = Color(0xFFF5F7FA); // Cinza bem claro
+  // --- TEMA ESCURO ---
+  static const Color primaryDark =
+      Color(0xFF9575CD); // Roxo principal mais claro para contraste
   static const Color backgroundDark =
-      Color(0xFF121212); // Cinza escuro para modo escuro
+      Color(0xFF1A1A2E); // Fundo roxo bem escuro/azulado
+  static const Color cardDark =
+      Color(0xFF242444); // Cards com roxo um pouco mais claro
+  static const Color textDark = Color(0xFFE0E0E0); // Texto principal (claro)
 
-  // Cores Neutras
+  // --- COR QUE FALTAVA ADICIONADA AQUI ---
   static const Color white = Colors.white;
 
+  // Cores de Categoria
   static const List<Color> categoryColors = [
     Colors.deepPurple,
     Colors.blue,
