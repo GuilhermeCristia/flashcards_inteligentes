@@ -51,30 +51,42 @@ class MyApp extends StatelessWidget {
   }
 
   ThemeData _buildTheme(Brightness brightness) {
+    final bool isDarkMode = brightness == Brightness.dark;
+    final Color primaryColor =
+        isDarkMode ? AppColors.primaryDark : AppColors.primaryLight;
+    final Color backgroundColor =
+        isDarkMode ? AppColors.backgroundDark : AppColors.backgroundLight;
+    final Color cardColor =
+        isDarkMode ? AppColors.cardDark : AppColors.cardLight;
+    final Color textColor =
+        isDarkMode ? AppColors.textDark : AppColors.textLight;
+
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
+      seedColor: primaryColor,
       brightness: brightness,
     );
 
     return ThemeData(
       colorScheme: colorScheme,
       useMaterial3: true,
+      scaffoldBackgroundColor: backgroundColor,
       textTheme: GoogleFonts.nunitoSansTextTheme(
         ThemeData(brightness: brightness).textTheme,
+      ).apply(
+        bodyColor: textColor,
+        displayColor: textColor,
       ),
-      scaffoldBackgroundColor: brightness == Brightness.light
-          ? AppColors.background
-          : AppColors.backgroundDark,
       cardTheme: CardThemeData(
-        elevation: 2,
+        elevation: isDarkMode ? 4 : 2,
+        color: cardColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
+          backgroundColor: primaryColor,
+          foregroundColor: isDarkMode ? AppColors.textLight : AppColors.white,
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -85,13 +97,17 @@ class MyApp extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        iconTheme: IconThemeData(color: colorScheme.onSurface),
-        actionsIconTheme: IconThemeData(color: colorScheme.onSurface),
+        iconTheme: IconThemeData(color: primaryColor),
+        actionsIconTheme: IconThemeData(color: primaryColor),
         titleTextStyle: GoogleFonts.montserrat(
-          color: brightness == Brightness.dark ? Colors.white : Colors.black87,
+          color: textColor,
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primaryColor,
+        foregroundColor: isDarkMode ? AppColors.textLight : AppColors.white,
       ),
     );
   }
