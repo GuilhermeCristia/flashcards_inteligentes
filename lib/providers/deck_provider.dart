@@ -24,6 +24,7 @@ class DeckProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // --- Operações de Categoria ---
   Future<void> addCategory(Category category) async {
     await _categoryBox.put(category.id, category);
     _categories.add(category);
@@ -54,6 +55,7 @@ class DeckProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // --- Operações de Flashcard ---
   Future<void> addFlashcard(Flashcard flashcard) async {
     await _flashcardBox.put(flashcard.id, flashcard);
     _flashcards.add(flashcard);
@@ -81,8 +83,10 @@ class DeckProvider with ChangeNotifier {
 
     if (wasCorrect) {
       flashcard.difficultyLevel = max(1, flashcard.difficultyLevel - 1);
+      flashcard.timesCorrect++;
     } else {
       flashcard.difficultyLevel = min(5, flashcard.difficultyLevel + 1);
+      flashcard.timesIncorrect++;
     }
 
     flashcard.lastReviewed = DateTime.now();

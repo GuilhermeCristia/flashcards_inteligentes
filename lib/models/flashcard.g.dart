@@ -26,13 +26,15 @@ class FlashcardAdapter extends TypeAdapter<Flashcard> {
     )
       ..id = fields[0] as String
       ..difficultyLevel = fields[4] as int
-      ..lastReviewed = fields[5] as DateTime;
+      ..lastReviewed = fields[5] as DateTime
+      ..timesCorrect = fields[9] as int
+      ..timesIncorrect = fields[10] as int;
   }
 
   @override
   void write(BinaryWriter writer, Flashcard obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(11)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -50,7 +52,11 @@ class FlashcardAdapter extends TypeAdapter<Flashcard> {
       ..writeByte(7)
       ..write(obj.type)
       ..writeByte(8)
-      ..write(obj.options);
+      ..write(obj.options)
+      ..writeByte(9)
+      ..write(obj.timesCorrect)
+      ..writeByte(10)
+      ..write(obj.timesIncorrect);
   }
 
   @override

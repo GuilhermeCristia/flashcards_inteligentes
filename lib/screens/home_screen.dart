@@ -1,7 +1,7 @@
-import 'package:flashcards_inteligentes/providers/theme_provider.dart';
 import 'package:flashcards_inteligentes/screens/category_screen.dart';
 import 'package:flashcards_inteligentes/screens/create_flashcard_screen.dart';
 import 'package:flashcards_inteligentes/screens/manage_cards_screen.dart';
+import 'package:flashcards_inteligentes/screens/profile_screen.dart';
 import 'package:flashcards_inteligentes/screens/stats_screen.dart';
 import 'package:flashcards_inteligentes/screens/study_screen.dart';
 import 'package:flutter/material.dart';
@@ -13,23 +13,19 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
-    final isDarkMode = themeProvider.themeMode == ThemeMode.dark;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Flashcards Inteligentes'),
-        actions: [
-          IconButton(
-            icon: Icon(isDarkMode
-                ? Icons.light_mode_outlined
-                : Icons.dark_mode_outlined),
-            tooltip: 'Alterar Tema',
-            onPressed: () {
-              themeProvider.toggleTheme(!isDarkMode);
-            },
-          )
-        ],
+        leading: IconButton(
+          icon: const Icon(Icons.person_outline),
+          tooltip: 'Acessar Perfil',
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (ctx) => const ProfileScreen()),
+            );
+          },
+        ),
+        actions: const [],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
