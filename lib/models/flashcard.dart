@@ -41,6 +41,12 @@ class Flashcard extends HiveObject {
   @HiveField(8)
   List<String> options;
 
+  @HiveField(9)
+  int timesCorrect;
+
+  @HiveField(10)
+  int timesIncorrect;
+
   Flashcard({
     required this.question,
     required this.answer,
@@ -50,7 +56,9 @@ class Flashcard extends HiveObject {
     List<String>? options,
   })  : this.options = options ?? [],
         difficultyLevel = 3,
-        lastReviewed = DateTime.now() {
+        lastReviewed = DateTime.now(),
+        timesCorrect = 0,
+        timesIncorrect = 0 {
     id = const Uuid().v4();
   }
 }
