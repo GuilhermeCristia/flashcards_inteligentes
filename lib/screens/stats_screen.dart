@@ -11,6 +11,7 @@ class StatsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DeckProvider>(context);
+    final theme = Theme.of(context);
 
     if (provider.flashcards.isEmpty) {
       return Scaffold(
@@ -26,6 +27,7 @@ class StatsScreen extends StatelessWidget {
 
     final totalCards = provider.flashcards.length;
     final totalCategories = provider.categories.length;
+
     final totalCorrect =
         provider.flashcards.fold(0, (sum, card) => sum + card.timesCorrect);
     final totalIncorrect =
@@ -39,15 +41,28 @@ class StatsScreen extends StatelessWidget {
       }
     }
 
+    final Map<String, double> difficultyByCategory = {};
+    for (var cat in provider.categories) {
+      final cards = provider.getFlashcardsForCategory(cat.id);
+      if (cards.isNotEmpty) {
+        double totalDifficulty = cards
+            .map((c) => c.difficultyLevel)
+            .reduce((a, b) => a + b)
+            .toDouble();
+        difficultyByCategory[cat.name] = totalDifficulty / cards.length;
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Estatísticas')),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
           _buildSummaryCard(totalCards, totalCategories),
-          const SizedBox(height: 24),
-          Text('Desempenho Geral',
-              style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 32),
+
+          // Gráfico de Desempenho (Acertos vs. Erros)
+          Text('Desempenho Geral', style: theme.textTheme.headlineSmall),
           const SizedBox(height: 16),
           SizedBox(
             height: 200,
@@ -55,8 +70,10 @@ class StatsScreen extends StatelessWidget {
               BarChartData(
                 alignment: BarChartAlignment.spaceAround,
                 barGroups: [
-                  _buildBarGroupData(0, totalCorrect.toDouble(), Colors.green),
-                  _buildBarGroupData(1, totalIncorrect.toDouble(), Colors.red),
+                  _buildBarGroupData(
+                      0, totalCorrect.toDouble(), Colors.green.shade400),
+                  _buildBarGroupData(
+                      1, totalIncorrect.toDouble(), Colors.red.shade400),
                 ],
                 titlesData: FlTitlesData(
                   bottomTitles: AxisTitles(
@@ -84,25 +101,73 @@ class StatsScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
+
+          Text('Dificuldade Média por Categoria',
+              style: theme.textTheme.headlineSmall),
+          const Text('(Quanto menor a barra, melhor seu desempenho)'),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 200,
+            child: BarChart(
+              BarChartData(
+                alignment: BarChartAlignment.spaceAround,
+                maxY: 5,
+                barGroups: difficultyByCategory.entries.map((entry) {
+                  final index = provider.categories
+                      .indexWhere((c) => c.name == entry.key);
+                  return _buildBarGroupData(
+                      index, entry.value, theme.colorScheme.secondary);
+                }).toList(),
+                titlesData: FlTitlesData(
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) {
+                        final index = value.toInt();
+                        if (index < provider.categories.length) {
+                          String name = provider.categories[index].name;
+                          return Text(
+                              name.length > 5 ? name.substring(0, 3) : name);
+                        }
+                        return const Text('');
+                      },
+                    ),
+                  ),
+                  leftTitles: const AxisTitles(
+                      sideTitles:
+                          SideTitles(showTitles: true, reservedSize: 28)),
+                  topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                ),
+                borderData: FlBorderData(show: false),
+                gridData: const FlGridData(show: false),
+              ),
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          // Gráfico de Pizza
           Text('Flashcards por Categoria',
-              style: Theme.of(context).textTheme.headlineSmall),
+              style: theme.textTheme.headlineSmall),
           const SizedBox(height: 16),
           SizedBox(
             height: 200,
             child: PieChart(
               PieChartData(
                 sections: cardsByCategory.entries.map((entry) {
-                  final categoryName = entry.key.name;
                   final categoryValue = entry.value.toDouble();
                   final colorIndex = provider.categories.indexOf(entry.key);
 
                   return PieChartSectionData(
-                    color:
-                        Colors.primaries[colorIndex % Colors.primaries.length],
+                    color: Colors
+                        .primaries[colorIndex % Colors.primaries.length]
+                        .withOpacity(0.7),
                     value: categoryValue,
                     title: '${entry.value}',
-                    radius: 50,
+                    radius: 60,
                     titleStyle: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -124,8 +189,9 @@ class StatsScreen extends StatelessWidget {
               final colorIndex = provider.categories.indexOf(entry.key);
               return Chip(
                 avatar: CircleAvatar(
-                  backgroundColor:
-                      Colors.primaries[colorIndex % Colors.primaries.length],
+                  backgroundColor: Colors
+                      .primaries[colorIndex % Colors.primaries.length]
+                      .withOpacity(0.7),
                   child: const SizedBox(),
                 ),
                 label: Text(categoryName),
