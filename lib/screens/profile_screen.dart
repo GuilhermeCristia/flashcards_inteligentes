@@ -1,3 +1,4 @@
+import 'package:flashcards_inteligentes/providers/auth_provider.dart';
 import 'package:flashcards_inteligentes/providers/theme_provider.dart';
 import 'package:flashcards_inteligentes/screens/auth/login_screen.dart';
 import 'package:flutter/material.dart';
@@ -6,10 +7,23 @@ import 'package:provider/provider.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  String _extractNameFromEmail(String email) {
+    if (!email.contains('@')) {
+      return email;
+    }
+    final namePart = email.split('@').first;
+    if (namePart.isEmpty) return 'Usuário';
+    return namePart[0].toUpperCase() + namePart.substring(1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
+    final authProvider = Provider.of<AuthProvider>(context);
     final isDarkMode = themeProvider.themeMode == ThemeMode.dark;
+
+    final userEmail = authProvider.userEmail ?? 'usuario@email.com';
+    final userName = _extractNameFromEmail(userEmail);
 
     return Scaffold(
       appBar: AppBar(
@@ -18,21 +32,25 @@ class ProfileScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
-          const Center(
+          Center(
             child: Column(
               children: [
                 CircleAvatar(
                   radius: 50,
-                  child: Icon(Icons.person, size: 50),
+                  child: Text(
+                    userName.isNotEmpty ? userName[0].toUpperCase() : 'U',
+                    style: const TextStyle(fontSize: 40),
+                  ),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Text(
-                  'Guilherme',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  userName,
+                  style: const TextStyle(
+                      fontSize: 24, fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  'guilherme@email.com',
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                  userEmail,
+                  style: const TextStyle(fontSize: 16, color: Colors.grey),
                 ),
               ],
             ),
@@ -74,6 +92,8 @@ class ProfileScreen extends StatelessWidget {
                 style: TextStyle(color: Colors.red.shade400),
               ),
               onTap: () {
+                Provider.of<AuthProvider>(context, listen: false).logout();
+
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(builder: (ctx) => const LoginScreen()),
                   (route) => false,

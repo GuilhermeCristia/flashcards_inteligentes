@@ -1,6 +1,8 @@
+import 'package:flashcards_inteligentes/providers/auth_provider.dart';
 import 'package:flashcards_inteligentes/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:provider/provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -23,6 +25,9 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _isLoading = true);
 
       Future.delayed(const Duration(seconds: 1), () {
+        final email = _emailController.text.trim();
+        Provider.of<AuthProvider>(context, listen: false).login(email);
+
         Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (ctx) => const HomeScreen()));
       });
