@@ -1,9 +1,11 @@
+import 'package:flashcards_inteligentes/providers/theme_provider.dart';
 import 'package:flashcards_inteligentes/screens/category_screen.dart';
 import 'package:flashcards_inteligentes/screens/create_flashcard_screen.dart';
 import 'package:flashcards_inteligentes/screens/manage_cards_screen.dart';
 import 'package:flashcards_inteligentes/screens/profile_screen.dart';
 import 'package:flashcards_inteligentes/screens/stats_screen.dart';
 import 'package:flashcards_inteligentes/screens/study_screen.dart';
+import 'package:flashcards_inteligentes/screens/import_pdf_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/deck_provider.dart';
@@ -57,6 +59,14 @@ class HomeScreen extends StatelessWidget {
               ),
               _buildActionCard(
                 context: context,
+                icon: Icons.picture_as_pdf_outlined,
+                title: 'Gerar via PDF',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (ctx) => const ImportPdfScreen()),
+                ),
+              ),
+              _buildActionCard(
+                context: context,
                 icon: Icons.edit_note_outlined,
                 title: 'Gerenciar Cards',
                 onTap: () => Navigator.of(context).push(
@@ -64,15 +74,18 @@ class HomeScreen extends StatelessWidget {
                       builder: (ctx) => const ManageCardsScreen()),
                 ),
               ),
-              _buildActionCard(
-                context: context,
-                icon: Icons.bar_chart_outlined,
-                title: 'Estatísticas',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (ctx) => const StatsScreen()),
-                ),
-              ),
             ],
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.bar_chart_outlined,
+                  color: Theme.of(context).colorScheme.primary),
+              title: const Text('Estatísticas',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (ctx) => const StatsScreen())),
+            ),
           )
         ],
       ),
