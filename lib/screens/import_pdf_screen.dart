@@ -2,7 +2,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flashcards_inteligentes/widgets/empty_state_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:pdf_text/pdf_text.dart';
+// --- IMPORT ATUALIZADO ---
+import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 class ImportPdfScreen extends StatefulWidget {
   const ImportPdfScreen({super.key});
@@ -32,8 +33,16 @@ class _ImportPdfScreenState extends State<ImportPdfScreen> {
       if (result != null && result.files.single.path != null) {
         File file = File(result.files.single.path!);
 
-        PDFDoc doc = await PDFDoc.fromPath(file.path);
-        String text = await doc.text;
+        // --- LÓGICA DE EXTRAÇÃO ATUALIZADA ---
+        // Carrega o documento PDF usando os bytes do arquivo
+        final PdfDocument document =
+            PdfDocument(inputBytes: file.readAsBytesSync());
+
+        // Extrai o texto de todas as páginas
+        String text = PdfTextExtractor(document).extractText();
+
+        // Libera os recursos usados pelo documento
+        document.dispose();
 
         setState(() {
           _extractedText = text;
