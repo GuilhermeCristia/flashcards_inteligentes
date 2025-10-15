@@ -62,6 +62,15 @@ class DeckProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> addMultipleFlashcards(List<Flashcard> cards) async {
+    final Map<String, Flashcard> cardMap = {
+      for (var card in cards) card.id: card
+    };
+    await _flashcardBox.putAll(cardMap);
+    _flashcards.addAll(cards);
+    notifyListeners();
+  }
+
   Future<void> updateFlashcard(Flashcard cardToUpdate) async {
     await _flashcardBox.put(cardToUpdate.id, cardToUpdate);
     final index = _flashcards.indexWhere((fc) => fc.id == cardToUpdate.id);
