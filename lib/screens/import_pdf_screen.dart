@@ -1,7 +1,7 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:file_picker/file_picker.dart';
 import 'package:flashcards_inteligentes/screens/review_generated_cards_screen.dart';
-import 'package:flashcards_inteligentes/services/ai_service.dart';
 import 'package:flashcards_inteligentes/widgets/empty_state_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
@@ -16,7 +16,6 @@ class ImportPdfScreen extends StatefulWidget {
 
 class _ImportPdfScreenState extends State<ImportPdfScreen> {
   bool _isProcessingPdf = false;
-  bool _isGeneratingCards = false;
   String? _extractedText;
   String? _fileName;
 
@@ -61,34 +60,20 @@ class _ImportPdfScreenState extends State<ImportPdfScreen> {
   }
 
   Future<void> _generateFlashcards() async {
-    if (_extractedText == null) return;
-    setState(() => _isGeneratingCards = true);
-    final aiService = AIService();
-    final response =
-        await aiService.generateFlashcardsFromText(_extractedText!);
-
-    if (mounted) setState(() => _isGeneratingCards = false);
-
-    if (!response.hasError && response.flashcards!.isNotEmpty && mounted) {
-      Navigator.of(context).push(MaterialPageRoute(
-        builder: (ctx) =>
-            ReviewGeneratedCardsScreen(generatedPairs: response.flashcards!),
-      ));
-    } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content:
-              Text(response.errorMessage ?? 'Ocorreu um erro desconhecido.'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+            'A funcionalidade de Geração de Flashcards por IA será implementada em breve!'),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        duration: const Duration(seconds: 3),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLoading = _isProcessingPdf || _isGeneratingCards;
+    final isLoading = _isProcessingPdf;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Gerar Cards de PDF')),
@@ -114,9 +99,7 @@ class _ImportPdfScreenState extends State<ImportPdfScreen> {
                     children: [
                       const CircularProgressIndicator(),
                       const SizedBox(height: 16),
-                      Text(_isProcessingPdf
-                          ? 'Processando PDF...'
-                          : 'Gerando flashcards com IA...'),
+                      Text('Processando PDF...'),
                     ],
                   ),
                 ),
