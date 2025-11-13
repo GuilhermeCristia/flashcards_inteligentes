@@ -1,7 +1,6 @@
 import 'package:flashcards_inteligentes/providers/auth_provider.dart';
 import 'package:flashcards_inteligentes/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
@@ -14,7 +13,6 @@ import 'utils/app_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env");
 
   await Hive.initFlutter();
 
@@ -32,7 +30,6 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
@@ -77,25 +74,19 @@ class MyApp extends StatelessWidget {
       scaffoldBackgroundColor: backgroundColor,
       textTheme: GoogleFonts.nunitoSansTextTheme(
         ThemeData(brightness: brightness).textTheme,
-      ).apply(
-        bodyColor: textColor,
-        displayColor: textColor,
-      ),
+      ).apply(bodyColor: textColor, displayColor: textColor),
       cardTheme: CardThemeData(
         elevation: isDarkMode ? 4 : 2,
         color: cardColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryColor,
           foregroundColor: isDarkMode ? AppColors.textLight : AppColors.white,
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
       appBarTheme: AppBarTheme(
