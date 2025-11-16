@@ -1,4 +1,4 @@
-import 'package:flashcards_inteligentes/providers/auth_provider.dart';
+import 'package:flashcards_inteligentes/providers/local_auth_provider.dart';
 import 'package:flashcards_inteligentes/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -23,6 +23,9 @@ void main() async {
   await Hive.openBox<Category>('categories');
   await Hive.openBox<Flashcard>('flashcards');
 
+  await Hive.openBox('users');
+  await Hive.openBox('session');
+
   runApp(const MyApp());
 }
 
@@ -35,7 +38,7 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (ctx) => DeckProvider()),
         ChangeNotifierProvider(create: (ctx) => ThemeProvider()),
-        ChangeNotifierProvider(create: (ctx) => AuthProvider()),
+        ChangeNotifierProvider(create: (ctx) => LocalAuthProvider()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {
