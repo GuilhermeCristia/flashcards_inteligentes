@@ -1,4 +1,4 @@
-import 'package:flashcards_inteligentes/providers/auth_provider.dart';
+import 'package:flashcards_inteligentes/providers/local_auth_provider.dart';
 import 'package:flashcards_inteligentes/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -13,24 +13,46 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
   bool _isLogin = true;
   bool _isLoading = false;
 
-  void _submit() {
-    if (_formKey.currentState!.validate()) {
-      setState(() => _isLoading = true);
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
 
-      Future.delayed(const Duration(seconds: 1), () {
-        final email = _emailController.text.trim();
-        Provider.of<AuthProvider>(context, listen: false).login(email);
+    setState(() => _isLoading = true);
 
-        Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (ctx) => const HomeScreen()));
-      });
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+    final authProvider = Provider.of<LocalAuthProvider>(context, listen: false);
+
+    String? error;
+
+    try {
+      if (_isLogin) {
+        error = await authProvider.signIn(email, password);
+      } else {
+        error = await authProvider.signUp(email, password);
+      }
+    } catch (e) {
+      error = "Ocorreu um erro. Tente novamente.";
+    }
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (error == null) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (ctx) => const HomeScreen()),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -65,8 +87,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: _emailController,
                   decoration: const InputDecoration(labelText: 'Email'),
                   keyboardType: TextInputType.emailAddress,
-                  validator: (val) =>
-                      val!.isEmpty ? 'Por favor, insira um email' : null,
+                  validator: (val) => val!.isEmpty || !val.contains('@')
+                      ? 'Por favor, insira um email válido'
+                      : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -86,7 +109,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Text(_isLogin ? 'Entrar' : 'Cadastrar'),
                   ),
                 TextButton(
-                  onPressed: () => setState(() => _isLogin = !_isLogin),
+                  onPressed: () {
+                    if (!_isLoading) setState(() => _isLogin = !_isLogin);
+                  },
                   child: Text(_isLogin
                       ? 'Não tem uma conta? Cadastre-se'
                       : 'Já tem uma conta? Entre'),
@@ -106,7 +131,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 ElevatedButton.icon(
                   icon: const FaIcon(FontAwesomeIcons.google, size: 18),
                   label: const Text('Entrar com Google'),
-                  onPressed: _submit,
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text(
+                              'Login com Google será implementado no futuro!')),
+                    );
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.black,

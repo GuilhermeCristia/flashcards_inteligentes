@@ -1,4 +1,4 @@
-import 'package:flashcards_inteligentes/providers/auth_provider.dart';
+import 'package:flashcards_inteligentes/providers/local_auth_provider.dart';
 import 'package:flashcards_inteligentes/providers/theme_provider.dart';
 import 'package:flashcards_inteligentes/screens/auth/login_screen.dart';
 import 'package:flutter/material.dart';
@@ -19,10 +19,10 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
-    final authProvider = Provider.of<AuthProvider>(context);
+    final authProvider = Provider.of<LocalAuthProvider>(context);
     final isDarkMode = themeProvider.themeMode == ThemeMode.dark;
 
-    final userEmail = authProvider.userEmail ?? 'usuario@email.com';
+    final userEmail = authProvider.userEmail ?? 'local@usuario.com';
     final userName = _extractNameFromEmail(userEmail);
 
     return Scaffold(
@@ -92,7 +92,8 @@ class ProfileScreen extends StatelessWidget {
                 style: TextStyle(color: Colors.red.shade400),
               ),
               onTap: () {
-                Provider.of<AuthProvider>(context, listen: false).logout();
+                Provider.of<LocalAuthProvider>(context, listen: false)
+                    .signOut();
 
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(builder: (ctx) => const LoginScreen()),
