@@ -53,6 +53,7 @@ O projeto foi construído utilizando o ecossistema Flutter com as seguintes bibl
 ## Estrutura de Pastas
 O código foi organizado seguindo boas práticas de separação de responsabilidades:
 
+```
 lib/
 ├── models/         # Modelos de dados (Flashcard, Category) e Adaptadores Hive
 ├── providers/      # Lógica de estado (DeckProvider, ThemeProvider, LocalAuthProvider)
@@ -61,4 +62,19 @@ lib/
 ├── utils/          # Constantes e cores globais
 ├── widgets/        # Componentes de UI reutilizáveis (EmptyState, Cards customizados)
 └── main.dart       # Ponto de entrada e configuração inicial
+```
 
+
+---
+
+## Como executar
+
+```bash
+flutter pub get
+dart run build_runner build   # gera os adaptadores do Hive
+flutter run
+```
+
+## Autor
+
+Guilherme Cristian · [LinkedIn](https://www.linkedin.com/in/guilherme-cristian01/) · [GitHub](https://github.com/GuilhermeCristia)
