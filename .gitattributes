@@ -1,0 +1,7 @@
+# Pastas de plataforma geradas pelo Flutter não contam nas estatísticas de linguagem
+android/** linguist-vendored
+ios/** linguist-vendored
+linux/** linguist-vendored
+macos/** linguist-vendored
+windows/** linguist-vendored
+web/** linguist-vendored
